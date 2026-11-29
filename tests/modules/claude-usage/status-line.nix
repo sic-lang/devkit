@@ -7,7 +7,8 @@
   ...
 }:
 let
-  inherit (consumer [ flakeModules.claude-usage ]) apps;
+  app = (consumer [ flakeModules.claude-usage ]).apps.claude-usage-status-line.program;
+  inherit (import ../../libs/claude-usage.nix) record timeZone;
   jq = lib.getExe pkgs.jq;
   # The JSON that Claude Code passes to the status line, with `rateLimits` as its rate_limits, or
   # without rate_limits when `rateLimits` is null.
@@ -41,8 +42,6 @@ let
     seven_day = sevenDay;
   };
   withoutLimits = input null;
-  # The record in the state directory of a user without XDG_STATE_HOME.
-  record = "$HOME/.local/state/devkit/claude-usage.json";
   # A record of an earlier refresh.
   earlier = pkgs.writeText "claude-usage.json" (
     builtins.toJSON {
@@ -53,8 +52,7 @@ let
       };
     }
   );
-  # Runs the app on `input`, two hours east of UTC, in a time zone that needs no time zone
-  # database.
+  # Runs the app on `input`, in the time zone of the cases.
   case =
     name:
     { input, ... }@arguments:
@@ -62,7 +60,7 @@ let
       removeAttrs arguments [ "input" ]
       // {
         inherit name;
-        command = "TZ='<+02>-2' ${apps.claude-usage-status-line.program} <${input}";
+        command = "TZ=${lib.escapeShellArg timeZone} ${app} <${input}";
       }
     );
   # Fails unless the app printed `line` alone.
