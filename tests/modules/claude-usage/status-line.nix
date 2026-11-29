@@ -11,7 +11,7 @@ let
   jq = lib.getExe pkgs.jq;
   # The JSON that Claude Code passes to the status line, with `rateLimits` as its rate_limits, or
   # without rate_limits when `rateLimits` is null.
-  input =
+  mkInput =
     rateLimits:
     pkgs.writeText "input.json" (
       builtins.toJSON (
@@ -36,11 +36,11 @@ let
     # Thursday 2025-02-06 at 16:00 UTC.
     resets_at = 1738857600;
   };
-  bothWindows = input {
+  bothWindows = mkInput {
     five_hour = fiveHour;
     seven_day = sevenDay;
   };
-  withoutLimits = input null;
+  withoutLimits = mkInput null;
   # The record in the state directory of a user without XDG_STATE_HOME.
   record = "$HOME/.local/state/devkit/claude-usage.json";
   # A record of an earlier refresh.
@@ -89,7 +89,7 @@ lib.mapAttrs case {
     '';
   };
   one-window = {
-    input = input { seven_day = sevenDay; };
+    input = mkInput { seven_day = sevenDay; };
     after = shows "7d 41% until Thu 18:00";
   };
   keeps-record = {
