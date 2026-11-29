@@ -99,7 +99,7 @@ lib.mapAttrs case {
   };
   writes-none = {
     input = withoutLimits;
-    after = ''[ ! -e "${record}" ]'';
+    after = shows "" + ''[ ! -e "${record}" ]'';
   };
   # The directory holds the record alone, with no temporary file left.
   creates-directory = {
