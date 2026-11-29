@@ -24,9 +24,9 @@ It takes [precedence](https://code.claude.com/docs/en/settings#settings-preceden
 ## What Claude Code passes
 
 The app reads the JSON that Claude Code passes on its standard input at each [refresh of the status line](https://code.claude.com/docs/en/statusline#when-the-status-line-updates).
-The usage is the field `rate_limits` of that JSON, whose windows `five_hour` and `seven_day` each give `used_percentage`, from 0 to 100, and `resets_at`, in Unix epoch seconds.
+The usage is the field `rate_limits` of that JSON: for a subscriber, its windows `five_hour` and `seven_day` each give `used_percentage`, from 0 to 100, and `resets_at`, in Unix epoch seconds, and behind a Claude apps gateway, its window `spend_limit` gives the [spend limit](https://code.claude.com/docs/en/statusline#spend-limit-fields), which the record keeps and the status line does not show.
 As [the documentation](https://code.claude.com/docs/en/statusline#available-data) says, Claude Code passes `rate_limits` only to the subscribers of claude.ai Pro, Max and Ultra, or behind a Claude apps gateway that sets a spend limit, and only after the first API response of the session.
-Either window may be absent, and Claude Code drops a window once its `resets_at` has passed.
+Each window may be absent, and Claude Code drops a window once its `resets_at` has passed.
 
 ## What the status line shows
 
