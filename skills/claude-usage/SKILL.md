@@ -25,9 +25,9 @@ It takes [precedence](https://code.claude.com/docs/en/settings#settings-preceden
 ## What Claude Code passes
 
 The app `claude-usage-status-line` reads the JSON that Claude Code passes on its standard input at each [refresh of the status line](https://code.claude.com/docs/en/statusline#when-the-status-line-updates).
-The usage is the field `rate_limits` of that JSON, whose windows `five_hour` and `seven_day` each give `used_percentage`, from 0 to 100, and `resets_at`, in Unix epoch seconds.
+The usage is the field `rate_limits` of that JSON: for a subscriber, its windows `five_hour` and `seven_day` each give `used_percentage`, from 0 to 100, and `resets_at`, in Unix epoch seconds, and behind a Claude apps gateway, its window `spend_limit` gives the [spend limit](https://code.claude.com/docs/en/statusline#spend-limit-fields), which the record keeps and the status line does not show.
 As [the documentation](https://code.claude.com/docs/en/statusline#available-data) says, Claude Code passes `rate_limits` only to the subscribers of claude.ai Pro, Max and Ultra, or behind a Claude apps gateway that sets a spend limit, and only after the first API response of the session.
-Either window may be absent, and Claude Code drops a window once its `resets_at` has passed.
+Each window may be absent, and Claude Code drops a window once its `resets_at` has passed.
 
 ## What the status line shows
 
@@ -66,7 +66,7 @@ perSystem.devkit.claude-usage.budget = {
 
 ## Compare the usage with the budget
 
-The app `claude-usage` compares each window of [the record](#the-record) with its budget at the time of the record:
+The app `claude-usage` compares each of the windows `five_hour` and `seven_day` of [the record](#the-record) with its budget at the time of the record:
 
 - the budget of the five-hour window is `fiveHour`;
 - the budget of the seven-day window is `sevenDay` smoothed over the window, which grows linearly from 0 when the window starts, seven days before its `resets_at`, to `sevenDay` when the window resets.
@@ -74,7 +74,7 @@ The app `claude-usage` compares each window of [the record](#the-record) with it
 At the time of the record, the budget of the seven-day window is `sevenDay × e / 604800`, where `e` is the time in seconds from the start of the window to the record, and 604800 is the length of the window in seconds.
 A window is within its budget when its used percentage is at most that budget.
 
-`nix run '.#claude-usage'` prints a line for each window, `five_hour` then `seven_day`, then the time of the record in local time, and its age:
+`nix run '.#claude-usage'` prints a line for each of the two windows, `five_hour` then `seven_day`, then the time of the record in local time, and its age:
 
 ```text
 5h 23.5% until Sun 01:00, within its budget of 60%
