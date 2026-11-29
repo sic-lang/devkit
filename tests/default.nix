@@ -6,9 +6,14 @@
   system,
 }:
 let
-  # The modules of devkit at a fixed commit, since devkit's own flake has none when its working tree
-  # has changes.
-  flakeModules = modules { rev = lib.strings.replicate 40 "0"; };
+  # devkit's flake at a fixed commit, since devkit's own flake has none when its working tree has
+  # changes.
+  # Its modules are those of that commit, since a module imports modules from devkit's flake.
+  devkit = {
+    rev = lib.strings.replicate 40 "0";
+    flakeModules = modules devkit;
+  };
+  inherit (devkit) flakeModules;
   args = {
     inherit
       flakeModules

@@ -26,8 +26,8 @@
           lib.mapAttrs (name: _: ./sources/modules + "/${name}") (
             lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./sources/modules)
           )
-          # The modules that take devkit's flake, to pin its commit.
-          // lib.genAttrs [ "claude-code" "github-actions" ] (
+          # The modules that take devkit's flake, to pin its commit or to import modules from it.
+          // lib.genAttrs [ "claude-code" "claude-usage" "github-actions" ] (
             name:
             let
               path = ./sources/modules + "/${name}";
