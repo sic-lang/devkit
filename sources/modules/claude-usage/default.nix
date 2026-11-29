@@ -27,9 +27,8 @@ let
     now as $now
     | .recorded_at as $recorded
     | (7 * 24 * 60 * 60) as $week
-    # The time from the start of the window of the input to the record, bounded by 0 and the
-    # length of the window.
-    | def elapsed: $recorded - (.resets_at - $week) | [., 0] | max | [., $week] | min;
+    # The time from the start of the window of the input to the record.
+    | def elapsed: $recorded - (.resets_at - $week);
     # The comparison of the window of the input with budget, its budget at the time of the record:
     # whether the window is over budget, and its line, labeled $label, with $details after its
     # budget.

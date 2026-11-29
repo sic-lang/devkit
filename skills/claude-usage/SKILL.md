@@ -71,7 +71,7 @@ The app `claude-usage` compares each window of [the record](#the-record) with it
 - the budget of the five-hour window is `fiveHour`;
 - the budget of the seven-day window is `sevenDay` smoothed over the window, which grows linearly from 0 when the window starts, seven days before its `resets_at`, to `sevenDay` when the window resets.
 
-At the time of the record, the budget of the seven-day window is `sevenDay × e / 604800`, where `e` is the time in seconds from the start of the window to the record, bounded by 0 and 604800, the length of the window.
+At the time of the record, the budget of the seven-day window is `sevenDay × e / 604800`, where `e` is the time in seconds from the start of the window to the record, and 604800 is the length of the window in seconds.
 A window is within its budget when its used percentage is at most that budget.
 
 `nix run '.#claude-usage'` prints a line for each window, `five_hour` then `seven_day`, then the time of the record in local time, and its age:
