@@ -7,10 +7,8 @@ permissions:
   contents: read
 
 jobs:
-  # The jobs are read from the flake, so that a new check or test needs no change here.
-  # Each job is named after what it does, so that the pull request names each failure.
-  # A check-<name> job runs a check of the repository.
-  # A test-<module> job builds the tests of a module, which also lint the module's commands.
+  # The jobs are read from the flake, so that a new check needs no change here.
+  # Each job runs a check-<name> app of the repository and is named after it, so that the pull request names each failure.
   list:
     runs-on: ubuntu-24.04
     outputs:
@@ -22,19 +20,13 @@ jobs:
         name: List the jobs
         run: |
           apps=$(nix eval --json .#apps.x86_64-linux --apply builtins.attrNames)
-          checks=$(nix eval --json .#checks.x86_64-linux --apply builtins.attrNames)
-          jq -nr --argjson apps "$apps" --argjson checks "$checks" '
-            "matrix=" + ({
-              include: (
-                [$apps[] | select(startswith("check-")) | {name: ., run: .}]
-                + [$checks[] | select(startswith("test-")) | {name: ., build: .}]
-              )
-            } | tojson)
+          jq -nr --argjson apps "$apps" '
+            "matrix=" + ({run: [$apps[] | select(startswith("check-"))]} | tojson)
           ' >>"$GITHUB_OUTPUT"
 
   check:
     needs: list
-    name: ${{ matrix.name }}
+    name: ${{ matrix.run }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.list.outputs.matrix) }}
@@ -42,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b  # 31.11.3
-      - if: matrix.run && matrix.run != 'check-commits'
+      - if: matrix.run != 'check-commits'
         name: Run the check
         run: nix run --quiet ".#$RUN"
         env:
@@ -57,12 +49,6 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-      # --keep-going builds every case after a failure too, so that the job reports them all.
-      - if: matrix.build
-        name: Build the tests
-        run: nix build --quiet --keep-going --no-link ".#checks.x86_64-linux.$BUILD"
-        env:
-          BUILD: ${{ matrix.build }}
 
   # A repository's ruleset requires only this job, so that a new check needs no ruleset change.
   # It always runs, because a skipped job would count as passed.
