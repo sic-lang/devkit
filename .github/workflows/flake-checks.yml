@@ -8,7 +8,8 @@ permissions:
 
 jobs:
   # The jobs are read from the flake, so that a new check needs no change here.
-  # Each job runs a check-<name> app of the repository and is named after it, so that the pull request names each failure.
+  # Each job runs a check-<name> app of the repository and is named after it, so that the pull
+  # request names each failure.
   list:
     runs-on: ubuntu-24.04
     outputs:
