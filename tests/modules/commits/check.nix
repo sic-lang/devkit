@@ -5,10 +5,18 @@
   pkgs,
   repository,
   ...
-}:
+}@args:
 let
   inherit (consumer [ flakeModules.commits ]) apps;
-  commit = "git commit -q --allow-empty";
+  inherit (import ../../libs/commits.nix args)
+    branches
+    change
+    changedMerge
+    commit
+    conflicting
+    octopus
+    resolution
+    ;
   # A clone whose origin/main is a commit signed off by its author, with the branch topic from it.
   clone = ''
     git config user.name "A U Thor"
@@ -111,44 +119,96 @@ lib.mapAttrs case {
     git switch -q topic
     git merge -q --no-edit --signoff origin/main
   '';
-  merge-of-another-branch = {
+  merge-of-another-branch.before = ''
+    ${branches}
+    git merge -q --no-edit --signoff other
+  '';
+  # A merge that brings no content needs no sign-off, as when GitHub merges a pull request.
+  merge-of-the-base-without-sign-off.before = ''
+    ${commit} --signoff -m Change
+    git switch -q --detach origin/main
+    ${commit} --signoff -m "Change of the base"
+    git update-ref refs/remotes/origin/main HEAD
+    git switch -q topic
+    git merge -q --no-edit origin/main
+  '';
+  merge-of-another-branch-without-sign-off.before = ''
+    ${branches}
+    git merge -q --no-edit other
+  '';
+  merge-with-a-change.before = ''
+    ${branches}
+    ${changedMerge}
+    git commit -q --no-edit --signoff
+  '';
+  merge-with-a-change-without-sign-off = {
     before = ''
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff other
+      ${branches}
+      ${changedMerge}
+      git commit -q --no-edit
     '';
     status = 1;
-    output = [ "Merge branch 'other' into topic: merges another branch than origin/main" ];
+    output = [ "Merge branch 'other' into topic: no Signed-off-by: A U Thor <author@example.com>" ];
   };
-  # Every parent after the first counts, not only the second.
-  octopus-merge-of-another-branch = {
+  conflict.before = ''
+    ${conflicting}
+    ${resolution}
+    git commit -q --no-edit --signoff
+  '';
+  conflict-without-sign-off = {
     before = ''
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q --detach origin/main
-      ${commit} --signoff -m "Change of the base"
-      git update-ref refs/remotes/origin/main HEAD
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff origin/main other
+      ${conflicting}
+      ${resolution}
+      git commit -q --no-edit
     '';
     status = 1;
-    output = [ "merges another branch than origin/main" ];
+    output = [ "Merge branch 'other' into topic: no Signed-off-by: A U Thor <author@example.com>" ];
   };
-  merge-without-sign-off = {
+  octopus-merge.before = ''
+    ${octopus}
+    git merge -q --no-edit --signoff other another
+  '';
+  # Git merges only two commits without a conflict, so a merge of more needs a sign-off.
+  octopus-merge-without-sign-off = {
     before = ''
-      ${commit} --signoff -m Change
-      git switch -q --detach origin/main
-      ${commit} --signoff -m "Change of the base"
-      git update-ref refs/remotes/origin/main HEAD
-      git switch -q topic
-      git merge -q --no-edit origin/main
+      ${octopus}
+      git merge -q --no-edit other another
     '';
     status = 1;
-    output = [ "into topic: no Signed-off-by: A U Thor <author@example.com>" ];
+    output = [ "Merge branches 'other' and 'another' into topic: no Signed-off-by" ];
   };
+  # The attributes and the configuration of the clone and of the user do not change the merge that
+  # the check computes: a union merge driver resolves the conflict here, and the lack of rename
+  # detection would make a conflict of a clean merge.
+  attributes-of-the-clone = {
+    before = ''
+      echo "file merge=union" >.git/info/attributes
+      ${conflicting}
+      git merge -q --no-edit other
+    '';
+    status = 1;
+    output = [ "Merge branch 'other' into topic: no Signed-off-by: A U Thor <author@example.com>" ];
+  };
+  attributes-of-the-user = {
+    before = ''
+      echo "file merge=union" >"$TMPDIR/attributes"
+      git config --global core.attributesFile "$TMPDIR/attributes"
+      ${conflicting}
+      git merge -q --no-edit other
+    '';
+    status = 1;
+    output = [ "Merge branch 'other' into topic: no Signed-off-by: A U Thor <author@example.com>" ];
+  };
+  configuration-of-the-clone.before = ''
+    ${change "file" "Original"}
+    git switch -q -c other
+    ${change "file" "Change of another branch"}
+    git switch -q topic
+    git mv file moved
+    ${commit} --signoff -m Move
+    git merge -q --no-edit other
+    git config merge.renames false
+  '';
   # The commits from a base to a head that the arguments give, as in a pull request, with no
   # origin/main and a commit after the head that would fail.
   base-and-head = {
@@ -174,19 +234,6 @@ lib.mapAttrs case {
     arguments = [ "base" ];
     status = 1;
     output = [ "Later: no Signed-off-by: A U Thor <author@example.com>" ];
-  };
-  merge-of-another-branch-than-the-base = {
-    before = ''
-      git tag base
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff other
-    '';
-    arguments = [ "base" ];
-    status = 1;
-    output = [ "merges another branch than base" ];
   };
   # A shallow clone, such as a workflow's checkout, may lack the base, which would hide the commits.
   no-origin-main = {
@@ -225,6 +272,19 @@ lib.mapAttrs case {
     cd ../shallow
     git fetch -q --depth 1 origin refs/remotes/origin/main:refs/remotes/origin/main
   '';
+  # Git merges two commits from their common ancestors, which a shallow clone may hide even when it
+  # holds every commit after the base.
+  shallow-merge-without-sign-off = {
+    before = ''
+      ${branches}
+      git merge -q --no-edit other
+      git clone -q --depth 3 --branch topic "file://$PWD" ../shallow
+      cd ../shallow
+      git fetch -q --depth 1 origin refs/remotes/origin/main:refs/remotes/origin/main
+    '';
+    status = 1;
+    output = [ "into topic: the clone is shallow and misses the history of its parents" ];
+  };
   missing-base = {
     before = "${commit} -m Change";
     arguments = [ "missing" ];
