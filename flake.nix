@@ -44,6 +44,7 @@
       in
       {
         imports = lib.attrVals [
+          "checks"
           "commits"
           "editorconfig"
           "envrc"
@@ -72,6 +73,8 @@
             inherit (config.devkit.formats) json;
           in
           {
+            # --keep-going goes on after a failed test, so that the check reports every failure.
+            devkit.checks.flake.command = "nix flake check --keep-going --quiet";
             # A commit cannot hold its own hash, so devkit calls the workflow of its own commit.
             devkit.github-actions.flakeChecksWorkflow = "./.github/workflows/flake-checks.yml";
             devkit.files = {
