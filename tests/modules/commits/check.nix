@@ -111,32 +111,13 @@ lib.mapAttrs case {
     git switch -q topic
     git merge -q --no-edit --signoff origin/main
   '';
-  merge-of-another-branch = {
-    before = ''
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff other
-    '';
-    status = 1;
-    output = [ "Merge branch 'other' into topic: merges another branch than origin/main" ];
-  };
-  # Every parent after the first counts, not only the second.
-  octopus-merge-of-another-branch = {
-    before = ''
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q --detach origin/main
-      ${commit} --signoff -m "Change of the base"
-      git update-ref refs/remotes/origin/main HEAD
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff origin/main other
-    '';
-    status = 1;
-    output = [ "merges another branch than origin/main" ];
-  };
+  merge-of-another-branch.before = ''
+    git switch -q -c other
+    ${commit} --signoff -m "Change of another branch"
+    git switch -q topic
+    ${commit} --signoff -m Change
+    git merge -q --no-edit --signoff other
+  '';
   merge-without-sign-off = {
     before = ''
       ${commit} --signoff -m Change
@@ -174,19 +155,6 @@ lib.mapAttrs case {
     arguments = [ "base" ];
     status = 1;
     output = [ "Later: no Signed-off-by: A U Thor <author@example.com>" ];
-  };
-  merge-of-another-branch-than-the-base = {
-    before = ''
-      git tag base
-      git switch -q -c other
-      ${commit} --signoff -m "Change of another branch"
-      git switch -q topic
-      ${commit} --signoff -m Change
-      git merge -q --no-edit --signoff other
-    '';
-    arguments = [ "base" ];
-    status = 1;
-    output = [ "merges another branch than base" ];
   };
   # A shallow clone, such as a workflow's checkout, may lack the base, which would hide the commits.
   no-origin-main = {

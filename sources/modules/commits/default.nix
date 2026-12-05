@@ -34,8 +34,7 @@
     {
       devkit = {
         # The commits after a base, origin/main by default, up to a head, HEAD by default: each one
-        # is signed off by its author, and a merge commit only merges the base, to resolve a
-        # conflict.
+        # is signed off by its author.
         checks.commits.command = config.devkit.mkCommand {
           name = "check-commits";
           text = ''
@@ -77,12 +76,6 @@
                 continue
               fi
               commit=''${parents[0]}
-              for parent in "''${parents[@]:2}"; do
-                if ! git merge-base --is-ancestor "$parent" "$base"; then
-                  echo "$(show '%h %s' "$commit"): merges another branch than $base" >&2
-                  status=1
-                fi
-              done
               author=$(show '%an <%ae>' "$commit")
               signoffs=$(show '%(trailers:key=Signed-off-by,valueonly,unfold)' "$commit")
               # Whole lines compared, so that an author on several lines matches none.

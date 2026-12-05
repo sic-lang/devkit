@@ -1,6 +1,6 @@
 ---
 name: commits
-description: Check that a branch's commits are signed off by their authors and merge only their base, and install a Git hook that rejects a commit without its author's sign-off, with devkit's `commits` module. Use this when setting up the commits check or the hook, or when the check or the hook fails.
+description: Check that a branch's commits are signed off by their authors, and install a Git hook that rejects a commit without its author's sign-off, with devkit's `commits` module. Use this when setting up the commits check or the hook, or when the check or the hook fails.
 ---
 
 # commits
@@ -19,10 +19,7 @@ It also provides a `commit-msg` hook that rejects a commit without its author's 
 `nix run .#check-commits -- <base> <head>` checks the commits after `<base>` up to `<head>`.
 `<base>` is `origin/main` by default, and `<head>` is `HEAD`.
 The check fails if the clone lacks either of them, or if it is shallow and misses commits between them.
-It requires that:
-
-- every commit has a `Signed-off-by` trailer equal to its author's name and email;
-- every merge commit merges only commits of `<base>`, as when `git merge --signoff origin/main` resolves a conflict with `<base>`.
+It requires that every commit has a `Signed-off-by` trailer equal to its author's name and email.
 
 The author commits with `git commit --signoff`.
 
