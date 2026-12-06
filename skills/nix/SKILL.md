@@ -12,7 +12,7 @@ It also provides the flake's formatter, which `nix fmt` runs.
 
 These steps set up the module in a repository:
 
-1. Import `inputs.devkit.flakeModules.nix`, as the `devkit:adopt` skill shows.
+1. Import `inputs.devkit.flakeModules.nix`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#check-nixfmt`.
 
 ## Format the files

@@ -25,7 +25,7 @@ devkit.checks.lychee = {
 
 The development shell includes every check's `packages`.
 
-The `command` can also be built with the `commands` module, as described in the `devkit:commands` skill:
+The `command` can also be built with the [`commands`](../commands/SKILL.md) module:
 
 ```nix
 devkit.checks.example.command = config.devkit.mkCommand {

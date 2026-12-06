@@ -5,15 +5,15 @@ description: Load a repository's development shell with direnv, from an `.envrc`
 
 # envrc
 
-The `envrc` module generates the repository's `.envrc` with the `files` module.
-From that file, [direnv](https://direnv.net) loads the development shell of the repository's flake, which the `devkit:commands` skill describes.
-`.envrc` declares itself a Bash script, so that the `shell` module's ShellCheck check accepts it.
+The `envrc` module generates the repository's `.envrc` with the [`files`](../files/SKILL.md) module.
+From that file, [direnv](https://direnv.net) loads the development shell of the repository's flake, which the [`devkit:commands`](../commands/SKILL.md) skill describes.
+`.envrc` declares itself a Bash script, so that the [`shell`](../shell/SKILL.md) module's ShellCheck check accepts it.
 
 ## Set it up
 
 These steps set up the module in a repository:
 
-1. Import `inputs.devkit.flakeModules.envrc`, as the `devkit:adopt` skill shows.
+1. Import `inputs.devkit.flakeModules.envrc`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#setup-files`, which writes `.envrc`, and commit the file.
 3. Add `/.direnv/`, where direnv caches the development shell, to `.gitignore`.
 4. Run `nix run .#check-files`.

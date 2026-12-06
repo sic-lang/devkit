@@ -38,7 +38,7 @@ config.devkit.mkSetup {
 }
 ```
 
-The `command` can also be built with the `commands` module, as described in the `devkit:commands` skill.
+The `command` can also be built with the [`commands`](../commands/SKILL.md) module.
 
 ## Run a setup
 
