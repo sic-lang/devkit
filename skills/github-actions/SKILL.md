@@ -11,7 +11,7 @@ That workflow calls devkit's reusable workflow [`flake-checks.yml`](https://gith
 
 ## Set it up
 
-The module is set up in three steps:
+These steps set up the module in a repository:
 
 1. Import `inputs.devkit.flakeModules.github-actions`, as the `devkit:adopt` skill shows.
 2. Run `nix run .#setup-files`, which writes `.github/workflows/checks.yml`, and commit the file.

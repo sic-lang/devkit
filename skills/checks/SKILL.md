@@ -13,7 +13,8 @@ The `checks` module lets a repository define its own checks, beyond those that d
 Its `command` receives the check's arguments and returns a failure status when the check fails.
 
 The `command` can be a command line, which Bash runs.
-`packages` lists the packages that the command line needs:
+`packages` lists the packages that the command line needs.
+This example checks the local links of the repository with lychee:
 
 ```nix
 devkit.checks.lychee = {

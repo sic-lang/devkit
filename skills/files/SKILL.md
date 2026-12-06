@@ -7,6 +7,7 @@ description: Generate a repository-specific file, such as a tool's configuration
 
 The `files` module writes generated files into the repository.
 The repository commits them, so that editors, GitHub and fresh clones all see the same files as the checks.
+A setup and a check handle them:
 
 - `nix run .#setup-files` writes them.
   It keeps any existing file that differs from the generated one, unless given `--force`.

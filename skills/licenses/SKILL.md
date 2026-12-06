@@ -10,6 +10,8 @@ It also writes the license texts from the SPDX license list.
 
 ## Set it up
 
+These steps set up the module in a repository:
+
 1. Import `inputs.devkit.flakeModules.licenses`, as the `devkit:adopt` skill shows.
 2. Write at least this `REUSE.toml`, whose annotation covers every file:
 
@@ -26,6 +28,8 @@ It also writes the license texts from the SPDX license list.
    Then run `nix run .#check-reuse` and `nix run .#check-licenses`.
 
 ## What the checks require
+
+The module has two checks, with these requirements:
 
 - `nix run .#check-reuse` expects `reuse lint` to pass.
 - `nix run .#check-licenses` requires that:

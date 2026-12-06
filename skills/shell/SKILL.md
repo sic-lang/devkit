@@ -11,6 +11,8 @@ Its `shfmt` check runs [shfmt](https://github.com/mvdan/sh) on them, and shows h
 
 ## Set it up
 
+These steps set up the module in a repository:
+
 1. Import `inputs.devkit.flakeModules.shell`, as the `devkit:adopt` skill shows.
 2. Run `nix run .#check-shellcheck` and `nix run .#check-shfmt`.
 

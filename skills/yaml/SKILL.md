@@ -10,6 +10,8 @@ It generates yamllint's configuration, `.yamllint.yaml`, with the `files` module
 
 ## Set it up
 
+These steps set up the module in a repository:
+
 1. Import `inputs.devkit.flakeModules.yaml`, as the `devkit:adopt` skill shows.
 2. Run `nix run .#setup-files`, which writes `.yamllint.yaml`, and commit the file.
 3. Run `nix run .#check-yamllint` and `nix run .#check-files`.

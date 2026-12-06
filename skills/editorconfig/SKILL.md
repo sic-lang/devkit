@@ -10,6 +10,8 @@ It generates the [EditorConfig](https://editorconfig.org) file, `.editorconfig`,
 
 ## Set it up
 
+These steps set up the module in a repository:
+
 1. Import `inputs.devkit.flakeModules.editorconfig`, as the `devkit:adopt` skill shows.
 2. Run `nix run .#setup-files`, which writes `.editorconfig`, and commit the file.
 3. Run `nix run .#check-editorconfig` and `nix run .#check-files`.

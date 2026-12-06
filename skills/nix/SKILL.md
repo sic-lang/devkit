@@ -10,6 +10,8 @@ It also provides the flake's formatter, which `nix fmt` runs.
 
 ## Set it up
 
+These steps set up the module in a repository:
+
 1. Import `inputs.devkit.flakeModules.nix`, as the `devkit:adopt` skill shows.
 2. Run `nix run .#check-nixfmt`.
 
