@@ -20,7 +20,7 @@ These steps set up the module in a repository:
 
 `.editorconfig` holds the rules, and the module's [source](https://github.com/sic-lang/devkit/blob/main/sources/modules/editorconfig/default.nix) gives the reason for each exception.
 It sets no maximum line length for YAML files, because the [`yaml`](../yaml/SKILL.md) module checks it.
-So a repository with YAML files also uses the [`yaml`](../yaml/SKILL.md) module, as the [`devkit:yaml`](../yaml/SKILL.md) skill shows.
+So a repository with YAML files also uses the [`yaml`](../yaml/SKILL.md) module.
 
 ## Add the repository's settings
 
