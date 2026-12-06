@@ -40,7 +40,6 @@ in
               indent_size = shared.indentSize;
               indent_style = "space";
               insert_final_newline = true;
-              # So that every repository wraps at the same length.
               max_line_length = shared.lineLength;
               trim_trailing_whitespace = true;
             };

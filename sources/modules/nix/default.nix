@@ -53,8 +53,7 @@ in
       ];
     in
     {
-      # Formats the Nix files that Git tracks, under the given paths or in the whole repository.
-      # Paths can select no Nix file, so nixfmt only runs on a file.
+      # Paths can select no Nix file, and nixfmt without a file would read its standard input.
       formatter = application {
         name = "format-nix";
         runtimeInputs = packages;

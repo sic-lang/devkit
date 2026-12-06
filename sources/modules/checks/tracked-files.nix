@@ -1,7 +1,7 @@
 # The programs that list the files that Git tracks and run a command on a list of files, and the
 # checks that run a command on the files that Git tracks.
-# Commands run them from the directory of their choice, so they are packages, not commands built by
-# mkCommand, which would change to the repository's root.
+# Commands run them from the directory of their choice, so they are plain packages, which keep the
+# directory that their caller runs them from.
 pkgs:
 let
   application = import ../commands/shell-application.nix pkgs;
