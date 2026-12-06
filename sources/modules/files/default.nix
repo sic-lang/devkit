@@ -18,8 +18,8 @@ in
     {
       options.devkit.files = mkOption {
         description = ''
-          The files that devkit generates, each keyed by its path in the repository. The
-          repository commits them, so that editors read them too.
+          The files that devkit generates, each keyed by its path in the repository.
+          The repository commits them, so that editors read them too.
         '';
         default = { };
         type = types.attrsOf (

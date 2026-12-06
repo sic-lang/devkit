@@ -30,9 +30,9 @@ in
       options.devkit.github-actions.flakeChecksWorkflow = mkOption {
         description = ''
           The reference to devkit's reusable workflow `flake-checks.yml` that the generated
-          workflow `.github/workflows/checks.yml` calls, or null to generate no workflow. It
-          defaults to the workflow at the commit of devkit that the flake locks, or to null if no
-          commit holds that version of devkit.
+          workflow `.github/workflows/checks.yml` calls, or null to generate no workflow.
+          It defaults to the workflow at the commit of devkit that the flake locks, or to null if
+          no commit holds that version of devkit.
         '';
         type = types.nullOr types.str;
         default =

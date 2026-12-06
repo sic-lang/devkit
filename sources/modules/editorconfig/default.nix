@@ -22,8 +22,9 @@ in
       options.devkit.editorconfig.settings = lib.mkOption {
         description = ''
           The repository's EditorConfig, which the module writes to `.editorconfig` with devkit's
-          own settings. A section comes after those whose names sort before its own, so a section
-          that overrides another one needs a name that sorts after it.
+          own settings.
+          A section comes after those whose names sort before its own, so a section that overrides
+          another one needs a name that sorts after it.
         '';
         type = ini.type;
         default = { };

@@ -27,10 +27,11 @@ in
         };
         mkCommand = mkOption {
           description = ''
-            Builds the `name` command, which runs the Bash code `text` from the repository's root,
-            with nixpkgs' `writeShellApplication`: the programs of `packages` on `PATH`, the
-            variables from `commandEnv`, and the build fails if ShellCheck or shfmt rejects the
-            script. Returns `run`, the script for `nix run`, and `packages`.
+            Builds the `name` command with nixpkgs' `writeShellApplication`.
+            The command runs the Bash code `text` from the repository's root, with the programs of
+            `packages` on `PATH` and the variables from `commandEnv`.
+            Its build fails if ShellCheck or shfmt rejects the script.
+            Returns `run`, the script for `nix run`, and `packages`.
           '';
           type = types.functionTo types.raw;
           readOnly = true;
