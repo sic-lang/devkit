@@ -10,7 +10,9 @@ It also writes the license texts from the SPDX license list.
 
 ## Set it up
 
-1. Import `inputs.devkit.flakeModules.licenses`, as the `devkit:adopt` skill shows.
+These steps set up the module in a repository:
+
+1. Import `inputs.devkit.flakeModules.licenses`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Write at least this `REUSE.toml`, whose annotation covers every file:
 
    ```toml
@@ -27,6 +29,8 @@ It also writes the license texts from the SPDX license list.
 
 ## What the checks require
 
+The module has two checks, with these requirements:
+
 - `nix run .#check-reuse` expects `reuse lint` to pass.
 - `nix run .#check-licenses` requires that:
   - every file in `LICENSES/` is named `<id>.txt`, where `<id>` is a license or exception on the SPDX list, and contains exactly that license's or exception's text;
@@ -34,7 +38,7 @@ It also writes the license texts from the SPDX license list.
   - every license and exception is on the SPDX list: no `LicenseRef-` or `AdditionRef-` identifiers;
   - in `REUSE.toml`, exactly one annotation's path includes `"**"`, and that path is the string `"**"` itself, not a list;
   - that annotation's copyright is `<year> The Sic Contributors`;
-  - that annotation's license is `license` in devkit's library.
+  - that annotation's license is `license` in [devkit's library](https://github.com/sic-lang/devkit/blob/main/sources/lib.nix).
 
 A third-party file gets its own annotation in `REUSE.toml`, after the `"**"` one.
 That annotation keeps the file's own copyright and license, which may be any license on the SPDX list.

@@ -6,11 +6,13 @@ description: Check a repository's YAML files with yamllint, using a configuratio
 # yaml
 
 The `yaml` module checks the repository's YAML files, every regular `*.yaml` and `*.yml` file that Git tracks, with `yamllint --strict`.
-It generates yamllint's configuration, `.yamllint.yaml`, with the `files` module.
+It generates yamllint's configuration, `.yamllint.yaml`, with the [`files`](../files/SKILL.md) module.
 
 ## Set it up
 
-1. Import `inputs.devkit.flakeModules.yaml`, as the `devkit:adopt` skill shows.
+These steps set up the module in a repository:
+
+1. Import `inputs.devkit.flakeModules.yaml`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#setup-files`, which writes `.yamllint.yaml`, and commit the file.
 3. Run `nix run .#check-yamllint` and `nix run .#check-files`.
 

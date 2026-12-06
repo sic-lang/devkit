@@ -5,7 +5,7 @@ description: Give Claude Code devkit's skills in a repository, with a `.claude/s
 
 # claude-code
 
-The `claude-code` module generates the repository's [Claude Code settings](https://code.claude.com/docs/en/settings), `.claude/settings.json`, with the `files` module.
+The `claude-code` module generates the repository's [Claude Code settings](https://code.claude.com/docs/en/settings), `.claude/settings.json`, with the [`files`](../files/SKILL.md) module.
 Those settings enable devkit's [plugin](https://code.claude.com/docs/en/plugins/overview), whose skills include this one, from the marketplace `sic-lang` of devkit's repository.
 They pin the marketplace to the commit of devkit that the repository's `flake.lock` locks.
 
@@ -23,7 +23,7 @@ perSystem.devkit.claude-code.settings.permissions.allow = [ "Bash(nix run:*)" ];
 
 These steps set up the module in a repository:
 
-1. Import `inputs.devkit.flakeModules.claude-code`, as the `devkit:adopt` skill shows.
+1. Import `inputs.devkit.flakeModules.claude-code`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#setup-files`, which writes `.claude/settings.json`, and commit the file.
 3. Run `nix run .#check-files`.
 

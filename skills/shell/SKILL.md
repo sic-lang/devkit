@@ -11,11 +11,13 @@ Its `shfmt` check runs [shfmt](https://github.com/mvdan/sh) on them, and shows h
 
 ## Set it up
 
-1. Import `inputs.devkit.flakeModules.shell`, as the `devkit:adopt` skill shows.
+These steps set up the module in a repository:
+
+1. Import `inputs.devkit.flakeModules.shell`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#check-shellcheck` and `nix run .#check-shfmt`.
 
 Only a repository with shell scripts imports the module.
 
 ## The rules
 
-shfmt indents with `indentSize` spaces, from devkit's library.
+shfmt indents with `indentSize` spaces, from [devkit's library](https://github.com/sic-lang/devkit/blob/main/sources/lib.nix).

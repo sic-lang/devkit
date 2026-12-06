@@ -40,8 +40,8 @@ Every change reaches `main` through a pull request, which follows these rules:
 ## Development Environment
 
 Install [Nix](https://nixos.org/), with flakes enabled, on Linux (x86_64 or aarch64) or macOS (Apple silicon).
-`nix develop` provides every tool the checks use, at the versions of the nixpkgs commit pinned by `flake.lock`.
-With [direnv](https://direnv.net/), `.envrc` loads it when entering the repository, once allowed with `direnv allow` after reading it.
+`nix develop` provides every tool the checks use, at the versions of the nixpkgs commit pinned by [`flake.lock`](flake.lock).
+With [direnv](https://direnv.net/), [`.envrc`](.envrc) loads it when entering the repository, once allowed with `direnv allow` after reading it.
 
 [`flake.nix`](flake.nix) builds its checks and setups with devkit's own modules, whose [skills](skills) describe those that the modules provide.
 `nix run '.#setup'` runs every setup you confirm, and `nix run '.#setup-<name>'` one of them, such as `nix run '.#setup-hooks'`, which installs the hook that rejects a commit without the sign-off of its author.
@@ -49,7 +49,7 @@ With [direnv](https://direnv.net/), `.envrc` loads it when entering the reposito
 ## Checks
 
 `nix run '.#check'` runs every check of the pull requests, and `nix run '.#check-<name>'` one of them, such as `nix run '.#check-reuse'`.
-The check `flake` runs [`nix flake check`](https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake-check.html), which evaluates every output of the flake and builds the tests of the modules, the outputs `checks` named `test-<module>`.
+The check `flake` runs [`nix flake check`](https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake-check.html), which evaluates every output of the flake and builds the [tests](tests) of the modules, the outputs `checks` named `test-<module>`.
 `nix build '.#checks.<system>.test-<module>'` builds the tests of one module, such as `nix build '.#checks.x86_64-linux.test-yaml'`.
 
 ## Signed Commits
@@ -67,4 +67,4 @@ Signing off a commit certifies the [Developer Certificate of Origin](#developer-
 Sign off every commit with `git commit -s`.
 By signing off a commit, you certify that you have the right to submit it under the license of the repository, as described by the [Developer Certificate of Origin 1.1](https://developercertificate.org/).
 
-Trailers end the commit message, sorted alphabetically (e.g. `Co-Authored-By`, then `Signed-off-by`): write the other trailers at the end of the message, and let `git commit -s` add the sign-off after them.
+Trailers end the commit message, sorted alphabetically (e.g., `Co-Authored-By`, then `Signed-off-by`): write the other trailers at the end of the message, and let `git commit -s` add the sign-off after them.

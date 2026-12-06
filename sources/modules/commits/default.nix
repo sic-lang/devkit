@@ -37,8 +37,8 @@
       # exists: one without the sign-off of its author, unless it is a merge that brings no content.
       # During a merge, MERGE_HEAD holds a line per merged commit, and the index the merge's tree.
       # It runs the contributor's programs, since its copy outside the Nix store cannot depend on
-      # paths that the store may collect, so it is not built by writeShellApplication, whose check
-      # it runs.
+      # paths that the store may collect, so writeTextFile builds it, with the check of
+      # writeShellApplication.
       hook = pkgs.writeTextFile {
         name = "commit-msg";
         executable = true;
@@ -118,7 +118,7 @@
               commit=''${parents[0]}
               author=$(show '%an <%ae>' "$commit")
               signoffs=$(show '%(trailers:key=Signed-off-by,valueonly,unfold)' "$commit")
-              # Whole lines compared, so that an author on several lines matches none.
+              # The loop compares whole lines, so that an author on several lines matches none.
               signed=false
               while IFS= read -r signoff; do
                 if [ "$signoff" = "$author" ]; then

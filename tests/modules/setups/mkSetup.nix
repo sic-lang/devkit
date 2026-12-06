@@ -78,7 +78,7 @@ lib.mapAttrs case {
     output = [ "created" ];
     after = "cmp example/file.txt ${./mkSetup.nix}";
   };
-  # A directory that only the setup's run gives, as the hooks directory of the clone.
+  # A directory that only the setup's run gives, such as the hooks directory of the clone.
   directory = {
     command = setup { directory = ''"$(git rev-parse --absolute-git-dir)"''; };
     output = [ "created" ];

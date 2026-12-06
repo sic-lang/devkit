@@ -27,9 +27,7 @@ in
           rules = {
             # Workflows do not start with "---" by convention.
             document-start = "disable";
-            # So that YAML files indent like the other files.
             indentation.spaces = shared.indentSize;
-            # So that YAML files wrap at the same length as the other files that have a limit.
             # A value without spaces cannot wrap, so it may go past the limit after its key.
             line-length = {
               max = shared.lineLength;

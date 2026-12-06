@@ -161,8 +161,8 @@
             pkgs.jq
             pkgs.reuse
           ];
-          # --force has no effect, because an SPDX text is never merged by hand.
-          # It is still accepted, because the setup app passes its arguments to every setup.
+          # The setup app passes its arguments to every setup, so this one accepts --force.
+          # It rewrites the texts with or without it, because an SPDX text is never merged by hand.
           text = common + ''
 
             case "$*" in

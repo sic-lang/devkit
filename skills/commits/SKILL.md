@@ -10,7 +10,9 @@ It also provides a `commit-msg` hook that rejects a commit that the check would 
 
 ## Set it up
 
-1. Import `inputs.devkit.flakeModules.commits`, as the `devkit:adopt` skill shows.
+These steps set up the module in a repository:
+
+1. Import `inputs.devkit.flakeModules.commits`, as the [`devkit:adopt`](../adopt/SKILL.md) skill shows.
 2. Run `nix run .#setup-hooks` to install the hook.
 3. Run `nix run .#check-commits`.
 

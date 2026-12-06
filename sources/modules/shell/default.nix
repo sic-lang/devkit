@@ -5,7 +5,6 @@
     { pkgs, ... }:
     let
       indentSize = toString (import ../../lib.nix).indentSize;
-      # A check that runs a command on the shell scripts.
       onScripts =
         command: package:
         (import ../checks/tracked-files.nix pkgs).check {

@@ -23,6 +23,8 @@ config.devkit.mkCommand {
 }
 ```
 
+The script and its build follow these rules:
+
 - The script runs from the repository's root, with the programs of `packages` on `PATH`, the variables from `devkit.commandEnv`, and the Bash options `errexit`, `nounset` and `pipefail`.
 - A Nix value goes into the code by interpolation; a value that may hold a space or a character special to Bash is quoted with `lib.escapeShellArg` (`lib.escapeShellArgs` for a list).
   A Bash expansion that starts with `${` is written `''${` in the Nix string.
@@ -47,8 +49,9 @@ devkit.commandEnv =
 ## Configure the development shell
 
 The `commands` module also defines the repository's development shell, which `nix develop` starts.
-With the `envrc` module, [direnv](https://direnv.net) also loads it, as the `devkit:envrc` skill shows.
-`devkit.shell.packages` adds packages to it, `devkit.shell.env` sets its environment variables, and `devkit.shell.shellHook` runs commands when it starts:
+With the [`envrc`](../envrc/SKILL.md) module, [direnv](https://direnv.net) also loads it.
+`devkit.shell.packages` adds packages to it, `devkit.shell.env` sets its environment variables, and `devkit.shell.shellHook` runs commands when it starts.
+This example adds a package and sets a variable:
 
 ```nix
 devkit.shell = {
