@@ -47,6 +47,7 @@ Set the modules' options in `perSystem`, under `devkit`, where `pkgs` gives the 
 devkit's [`flake-checks.yml`](https://github.com/sic-lang/devkit/blob/main/.github/workflows/flake-checks.yml) is a [reusable workflow](https://docs.github.com/en/actions/sharing-automations/reusing-workflows).
 It runs every `check-*` app of the repository's flake, one job each.
 Its job `checks` passes only when all of them pass.
+Its jobs can cache directories of build outputs between runs, as the [`github-actions`](../github-actions/SKILL.md#cache-build-outputs) module describes.
 The workflow builds no other output of the flake, so a repository whose flake has outputs to check, such as `checks`, declares a check that runs [`nix flake check`](https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake-check.html) with the [`checks`](../checks/SKILL.md) module.
 
 The [`github-actions`](../github-actions/SKILL.md) module generates the repository's workflow that calls it from the job `flake`.

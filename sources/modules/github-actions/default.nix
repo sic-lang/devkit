@@ -14,7 +14,7 @@ in
   options.perSystem = flake-parts-lib.mkPerSystemOption (
     { config, pkgs, ... }:
     let
-      inherit (config.devkit.github-actions) flakeChecksWorkflow settings;
+      inherit (config.devkit.github-actions) cache flakeChecksWorkflow settings;
       inherit (config.devkit.formats) yaml;
     in
     {
@@ -45,6 +45,30 @@ in
             ) null;
       };
 
+      options.devkit.github-actions.cache = mkOption {
+        description = ''
+          The directories of build outputs that each job of a check restores before the check and
+          saves after it, or null to cache nothing.
+        '';
+        type = types.nullOr (
+          types.submodule {
+            options.directories = mkOption {
+              description = "The paths in the repository of the directories to cache.";
+              type = types.nonEmptyListOf types.str;
+            };
+            options.keyFiles = mkOption {
+              description = ''
+                The paths in the repository of the files whose content the validity of the cached
+                directories depends on, such as a lock file of the toolchain and a manifest of
+                dependencies.
+              '';
+              type = types.nonEmptyListOf types.str;
+            };
+          }
+        );
+        default = null;
+      };
+
       config.devkit = {
         github-actions.settings = lib.mkIf (flakeChecksWorkflow != null) {
           name = "Checks";
@@ -54,7 +78,16 @@ in
             pull_request = { };
             push.branches = [ "main" ];
           };
-          jobs.flake.uses = flakeChecksWorkflow;
+          jobs.flake = {
+            uses = flakeChecksWorkflow;
+            # A reusable workflow takes no list as input, so each list is passed one path per line.
+            "with" = lib.mkIf (cache != null) (
+              lib.mapAttrs (_: lib.concatStringsSep "\n") {
+                cache-directories = cache.directories;
+                cache-key-files = cache.keyFiles;
+              }
+            );
+          };
         };
         files.".github/workflows/checks.yml" = lib.mkIf (flakeChecksWorkflow != null) {
           source = yaml.generate "checks.yml" settings;

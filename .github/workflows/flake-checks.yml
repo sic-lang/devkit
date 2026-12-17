@@ -2,6 +2,18 @@ name: Flake checks
 
 on:
   workflow_call:
+    inputs:
+      cache-directories:
+        description: >-
+          The paths in the repository of the directories of build outputs to cache, one per line.
+        type: string
+        default: ''
+      cache-key-files:
+        description: >-
+          The paths in the repository of the files whose content the validity of the cached
+          directories depends on, one per line.
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -36,6 +48,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b  # 31.11.3
+      # A commit restores the outputs of its own check at the latest commit with the same key files.
+      - id: restore
+        if: inputs.cache-directories != ''
+        name: Restore the build outputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ inputs.cache-directories }}
+          key: >-
+            ${{ format('build-outputs-{0}-{1}-{2}-{3}', runner.os, matrix.run,
+            hashFiles(inputs.cache-key-files), github.sha) }}
+          restore-keys: >-
+            ${{ format('build-outputs-{0}-{1}-{2}-', runner.os, matrix.run,
+            hashFiles(inputs.cache-key-files)) }}
       - if: matrix.run != 'check-commits'
         name: Run the check
         run: nix run --quiet ".#$RUN"
@@ -51,6 +76,32 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+      # Only a push to the default branch writes the cache: the runs of a pull request could poison
+      # it, and a cache written under the ref of a merge queue is readable only by that ref.
+      # A failed check saves nothing, since a tool may leave its outputs broken when it fails.
+      - id: built
+        if: >-
+          steps.restore.outcome == 'success' && steps.restore.outputs.cache-hit != 'true'
+          && github.event_name == 'push'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        name: Find the built directories
+        run: |
+          while IFS= read -r directory; do
+            if [ -d "$directory" ]; then
+              echo found=true >>"$GITHUB_OUTPUT"
+              break
+            fi
+          done <<<"$DIRECTORIES"
+        env:
+          DIRECTORIES: ${{ inputs.cache-directories }}
+      # The save takes every declared path, since a cache restores only with the paths it was saved
+      # with, and runs only when one of them exists, since the action warns when none does.
+      - if: steps.built.outputs.found == 'true'
+        name: Save the build outputs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ inputs.cache-directories }}
+          key: ${{ steps.restore.outputs.cache-primary-key }}
 
   # A repository's ruleset requires only this job, so that a new check needs no ruleset change.
   # It always runs, because a skipped job would count as passed.
