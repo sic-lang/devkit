@@ -43,6 +43,41 @@ in
     output = [ "created .github/workflows/checks.yml" ];
     after = "cmp ${workflowWith "\n    branches:\n      - main"} .github/workflows/checks.yml";
   };
+  # The workflow passes the cache to devkit's, one path per line.
+  caches = repository {
+    name = "caches";
+    command =
+      (consumer [
+        (modules { rev = revision; }).github-actions
+        {
+          perSystem.devkit.github-actions.cache = {
+            directories = [
+              "a/.lake"
+              "b/.lake"
+            ];
+            keyFiles = [ "a/lean-toolchain" ];
+          };
+        }
+      ]).apps.setup-files.program;
+    output = [ "created .github/workflows/checks.yml" ];
+    after = "cmp ${pkgs.writeText "checks.yml" ''
+      jobs:
+        flake:
+          uses: sic-lang/devkit/.github/workflows/flake-checks.yml@${revision}
+          with:
+            cache-directories: |-
+              a/.lake
+              b/.lake
+            cache-key-files: a/lean-toolchain
+      name: Checks
+      on:
+        merge_group: {}
+        pull_request: {}
+        push:
+          branches:
+            - main
+    ''} .github/workflows/checks.yml";
+  };
   # The option defaults to null at a version of devkit that no commit holds.
   # Setting it here tests the same setup without the warning of that default.
   without-workflow =

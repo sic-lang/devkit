@@ -27,6 +27,30 @@ This example also runs the checks every week:
 perSystem.devkit.github-actions.settings.on.schedule = [ { cron = "0 6 * * 1"; } ];
 ```
 
+## Cache build outputs
+
+The option `devkit.github-actions.cache` caches directories of build outputs between the runs of the checks, so that a check rebuilds only what changed since the latest run of the default branch.
+It takes the paths in the repository of the directories, `directories`, and of the files whose content the validity of these outputs depends on, `keyFiles`, such as a lock file of the toolchain and a manifest of dependencies.
+Its default, null, caches nothing.
+
+Each job of a check caches its own outputs, with [GitHub's cache](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching), as follows:
+
+- **Read**: before its check, every job restores the directories that the same check saved at the commit of the run or, failing that, at the latest commit whose key files have the same content, among the caches that the run can access: those of its own ref and of the default branch, and for a pull request those of its base branch.
+- **Write**: after its check succeeds, a job of a push to the default branch saves the directories, unless it restored them from its own commit or its check produced none of them.
+  The runs of pull requests only read the cache, so that a pull request cannot poison it, and those of the merge queue do not write either, since only their own ref could read their cache.
+
+This example caches the build outputs of a Lake package in `theory/`:
+
+```nix
+perSystem.devkit.github-actions.cache = {
+  directories = [ "theory/.lake" ];
+  keyFiles = [
+    "theory/lake-manifest.json"
+    "theory/lean-toolchain"
+  ];
+};
+```
+
 ## Update devkit
 
 After an update of devkit in `flake.lock`, `check-files` fails until `nix run .#setup-files -- --force` rewrites the workflow with the new commit.
